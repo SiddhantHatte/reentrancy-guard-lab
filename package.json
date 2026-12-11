@@ -1,0 +1,21 @@
+{
+  "name": "reentrancy-guard-lab",
+  "version": "1.0.0",
+  "description": "Educational Reentrancy Attack & Defense Lab with Hardhat and OpenZeppelin ReentrancyGuard",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "demo": "hardhat run scripts/demo-exploit.js",
+    "deploy:vulnerable": "hardhat run scripts/deploy-vulnerable.js",
+    "deploy:secure": "hardhat run scripts/deploy-secure.js"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.1.0",
+    "dotenv": "^16.4.7",
+    "ethers": "^6.13.4"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.17"
+  }
+}

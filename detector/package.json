@@ -1,0 +1,16 @@
+{
+  "name": "reentrancy-detector",
+  "version": "1.0.0",
+  "description": "Automated Solidity Reentrancy Static Analyzer for ReentrancyGuard Lab",
+  "type": "module",
+  "main": "scanner.js",
+  "bin": {
+    "reentrancy-detector": "./cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/detector.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

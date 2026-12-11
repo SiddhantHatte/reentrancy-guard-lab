@@ -1,0 +1,113 @@
+{
+  "scanner": "ReentrancyDetector",
+  "version": "1.0.0",
+  "scannedAt": "2026-12-11T03:05:37.977Z",
+  "disclaimer": "Static pattern analysis identifies suspicious code patterns and potential reentrancy risks; it does not prove a contract is exploitable without manual review or dynamic testing.",
+  "filesScanned": [
+    "contracts/ReentrancyAttacker.sol",
+    "contracts/SecureBank.sol",
+    "contracts/VulnerableBank.sol"
+  ],
+  "summary": {
+    "totalFindings": 6,
+    "filesWithFindings": 2,
+    "filesClean": 1,
+    "bySeverity": {
+      "Critical": 1,
+      "High": 3,
+      "Medium": 2,
+      "Low": 0
+    },
+    "byConfidence": {
+      "High": 4,
+      "Medium": 1,
+      "Low": 1
+    }
+  },
+  "findings": [
+    {
+      "ruleId": "RULE-6",
+      "vulnerabilityName": "Potential Cross-Contract Reentrancy (State Modified After External Call)",
+      "fileName": "contracts/ReentrancyAttacker.sol",
+      "functionName": "ReentrancyAttacker.attack()",
+      "line": 100,
+      "sourceSnippet": "targetBank.getBalance()",
+      "severity": "High",
+      "confidence": "High",
+      "explanation": "Static analysis detected state modification of [attackActive, activeDepositAmount] (L109, L110) after an external call (getBalance) at line 100. Note: Static pattern analysis identifies suspicious code patterns and potential reentrancy risks; it does not prove exploitability without manual review or dynamic testing.",
+      "whyDangerous": "Modifying contract state after an external interaction leaves state inconsistent during the external call, creating single-function or cross-function reentrancy risk.",
+      "remediation": "Move all state updates before external calls (Checks-Effects-Interactions) and protect state-changing external-call functions with nonReentrant.",
+      "secureExample": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts/utils/ReentrancyGuard.sol\";\n\ncontract SecureBank is ReentrancyGuard {\n    mapping(address => uint256) public balances;\n\n    function withdraw() external nonReentrant {\n        uint256 bal = balances[msg.sender];\n        require(bal > 0, \"Insufficient balance\");\n\n        // Effects: update state BEFORE external interaction (CEI pattern)\n        balances[msg.sender] = 0;\n\n        // Interactions: external call happens last\n        (bool ok, ) = payable(msg.sender).call{value: bal}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n}"
+    },
+    {
+      "ruleId": "RULE-6",
+      "vulnerabilityName": "Potential Cross-Contract Reentrancy (State Modified After External Call)",
+      "fileName": "contracts/ReentrancyAttacker.sol",
+      "functionName": "ReentrancyAttacker.attack()",
+      "line": 104,
+      "sourceSnippet": "targetBank.deposit{value: msg.value}();",
+      "severity": "High",
+      "confidence": "High",
+      "explanation": "Static analysis detected state modification of [attackActive, activeDepositAmount] (L109, L110) after an external call (deposit) at line 104. Note: Static pattern analysis identifies suspicious code patterns and potential reentrancy risks; it does not prove exploitability without manual review or dynamic testing.",
+      "whyDangerous": "Modifying contract state after an external interaction leaves state inconsistent during the external call, creating single-function or cross-function reentrancy risk.",
+      "remediation": "Move all state updates before external calls (Checks-Effects-Interactions) and protect state-changing external-call functions with nonReentrant.",
+      "secureExample": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts/utils/ReentrancyGuard.sol\";\n\ncontract SecureBank is ReentrancyGuard {\n    mapping(address => uint256) public balances;\n\n    function withdraw() external nonReentrant {\n        uint256 bal = balances[msg.sender];\n        require(bal > 0, \"Insufficient balance\");\n\n        // Effects: update state BEFORE external interaction (CEI pattern)\n        balances[msg.sender] = 0;\n\n        // Interactions: external call happens last\n        (bool ok, ) = payable(msg.sender).call{value: bal}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n}"
+    },
+    {
+      "ruleId": "RULE-6",
+      "vulnerabilityName": "Potential Cross-Contract Reentrancy (State Modified After External Call)",
+      "fileName": "contracts/ReentrancyAttacker.sol",
+      "functionName": "ReentrancyAttacker.attack()",
+      "line": 107,
+      "sourceSnippet": "targetBank.withdraw();",
+      "severity": "High",
+      "confidence": "High",
+      "explanation": "Static analysis detected state modification of [attackActive, activeDepositAmount] (L109, L110) after an external call (withdraw) at line 107. Note: Static pattern analysis identifies suspicious code patterns and potential reentrancy risks; it does not prove exploitability without manual review or dynamic testing.",
+      "whyDangerous": "Modifying contract state after an external interaction leaves state inconsistent during the external call, creating single-function or cross-function reentrancy risk.",
+      "remediation": "Move all state updates before external calls (Checks-Effects-Interactions) and protect state-changing external-call functions with nonReentrant.",
+      "secureExample": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts/utils/ReentrancyGuard.sol\";\n\ncontract SecureBank is ReentrancyGuard {\n    mapping(address => uint256) public balances;\n\n    function withdraw() external nonReentrant {\n        uint256 bal = balances[msg.sender];\n        require(bal > 0, \"Insufficient balance\");\n\n        // Effects: update state BEFORE external interaction (CEI pattern)\n        balances[msg.sender] = 0;\n\n        // Interactions: external call happens last\n        (bool ok, ) = payable(msg.sender).call{value: bal}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n}"
+    },
+    {
+      "ruleId": "RULE-6",
+      "vulnerabilityName": "Unguarded External Contract Interaction",
+      "fileName": "contracts/ReentrancyAttacker.sol",
+      "functionName": "ReentrancyAttacker.receive()",
+      "line": 137,
+      "sourceSnippet": "targetBank.withdraw();",
+      "severity": "Medium",
+      "confidence": "Low",
+      "explanation": "Function 'receive' invokes external contract method 'withdraw' at line 137 in a state-changing function without nonReentrant. Note: Static pattern analysis identifies suspicious code patterns and potential reentrancy risks; it does not prove exploitability without manual review or dynamic testing.",
+      "whyDangerous": "Untrusted or upgradeable external contracts can call back into this contract or other state-sharing functions mid-execution.",
+      "remediation": "Apply nonReentrant to state-changing functions that interact with external contracts and follow Checks-Effects-Interactions.",
+      "secureExample": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts/utils/ReentrancyGuard.sol\";\n\ncontract SecureBank is ReentrancyGuard {\n    mapping(address => uint256) public balances;\n\n    function withdraw() external nonReentrant {\n        uint256 bal = balances[msg.sender];\n        require(bal > 0, \"Insufficient balance\");\n\n        // Effects: update state BEFORE external interaction (CEI pattern)\n        balances[msg.sender] = 0;\n\n        // Interactions: external call happens last\n        (bool ok, ) = payable(msg.sender).call{value: bal}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n}"
+    },
+    {
+      "ruleId": "RULE-4",
+      "vulnerabilityName": "Low-Level External Call Without Reentrancy Guard",
+      "fileName": "contracts/ReentrancyAttacker.sol",
+      "functionName": "ReentrancyAttacker.withdrawLoot()",
+      "line": 148,
+      "sourceSnippet": "(bool success, ) = payable(owner).call{value: balance}(\"\");",
+      "severity": "Medium",
+      "confidence": "Medium",
+      "explanation": "Function 'withdrawLoot' performs a low-level .call() at line 148 without a nonReentrant modifier. Note: Static pattern analysis identifies suspicious code patterns and potential reentrancy risks; it does not prove exploitability without manual review or dynamic testing.",
+      "whyDangerous": "Low-level .call{value: ...}() forwards all available gas by default, allowing the recipient contract to execute arbitrary logic or re-enter other unguarded functions.",
+      "remediation": "Add the nonReentrant modifier from OpenZeppelin ReentrancyGuard and verify the return value of .call().",
+      "secureExample": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts/utils/ReentrancyGuard.sol\";\n\ncontract SecureBank is ReentrancyGuard {\n    mapping(address => uint256) public balances;\n\n    function withdraw() external nonReentrant {\n        uint256 bal = balances[msg.sender];\n        require(bal > 0, \"Insufficient balance\");\n\n        // Effects: update state BEFORE external interaction (CEI pattern)\n        balances[msg.sender] = 0;\n\n        // Interactions: external call happens last\n        (bool ok, ) = payable(msg.sender).call{value: bal}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n}"
+    },
+    {
+      "ruleId": "RULE-3",
+      "vulnerabilityName": "Reentrancy in Withdrawal Function (CEI Violation)",
+      "fileName": "contracts/VulnerableBank.sol",
+      "functionName": "VulnerableBank.withdraw()",
+      "line": 53,
+      "sourceSnippet": "(bool success, ) = payable(msg.sender).call{value: bal}(\"\");",
+      "severity": "Critical",
+      "confidence": "High",
+      "explanation": "Static analysis detected an external call (call) in withdrawal function 'withdraw' at line 53 before state variable(s) [balances] are updated (L57). No nonReentrant guard was detected on this function. Note: Static pattern analysis identifies suspicious code patterns and potential reentrancy risks; it does not prove exploitability without manual review or dynamic testing.",
+      "whyDangerous": "If the recipient is a smart contract, its receive() or fallback() function executes before the sender balance is reduced, potentially allowing recursive re-entry to drain funds.",
+      "remediation": "Follow the Checks-Effects-Interactions (CEI) pattern by updating user balances before making external calls, and add OpenZeppelin ReentrancyGuard (nonReentrant).",
+      "secureExample": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"@openzeppelin/contracts/utils/ReentrancyGuard.sol\";\n\ncontract SecureBank is ReentrancyGuard {\n    mapping(address => uint256) public balances;\n\n    function withdraw() external nonReentrant {\n        uint256 bal = balances[msg.sender];\n        require(bal > 0, \"Insufficient balance\");\n\n        // Effects: update state BEFORE external interaction (CEI pattern)\n        balances[msg.sender] = 0;\n\n        // Interactions: external call happens last\n        (bool ok, ) = payable(msg.sender).call{value: bal}(\"\");\n        require(ok, \"Transfer failed\");\n    }\n}"
+    }
+  ]
+}
